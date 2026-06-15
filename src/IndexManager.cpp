@@ -7,6 +7,7 @@ void IndexManager::buildIndex(const vector<Listing>& listings)
     indexByHostId.clear();
     indexByNeighbourhood.clear();
     indexByRoomType.clear();
+    indexByCountry.clear();
 
     // recorro todos los alojamientos ya cargados en memoria
     for (int i = 0; i < static_cast<int>(listings.size()); i++)
@@ -20,5 +21,6 @@ void IndexManager::buildIndex(const vector<Listing>& listings)
         indexByHostId[listing.hostId].push_back(i);
         indexByNeighbourhood[listing.neighbourhood].push_back(i);
         indexByRoomType[listing.roomType].push_back(i);
+        indexByCountry[listing.country].push_back(i);
     }
 }
