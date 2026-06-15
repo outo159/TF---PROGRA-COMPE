@@ -6,14 +6,14 @@
 
  struct Listing
 {
-    int id;
+    string id;
     string name;
-    int hostId;
+    string hostId;
     string hostName;
     string neighbourhood;
     string roomType;
-    double price;
-    int minimumNights;
-    int numberOfReviews;
-    int availability365;
+    string price;
+    string minimumNights;
+    string numberOfReviews;
+    string availability365;
 };
