@@ -238,6 +238,61 @@ void ejecutarFiltroPorRango(const vector<Listing> &listings)
     }
 }
 
+void ejecutarBusquedaGeografica(const vector<Listing>& listings)
+{
+    double latitud;
+    double longitud;
+    double radio;
+
+    cout << endl;
+    cout << "===== CONSULTA GEOGRAFICA =====" << endl;
+
+    cout << "Ingrese la latitud: ";
+    cin >> latitud;
+
+    cout << "Ingrese la longitud: ";
+    cin >> longitud;
+
+    cout << "Ingrese el radio: ";
+    cin >> radio;
+
+    vector<int> resultados =
+        SearchManager::searchNearby(
+            listings,
+            latitud,
+            longitud,
+            radio);
+
+    cout << endl;
+    cout << "Se encontraron "
+         << resultados.size()
+         << " alojamientos." << endl;
+
+    mostrarPrimerosResultados(listings, resultados, 5);
+
+    char opcion;
+
+    cout << endl;
+    cout << "Desea exportar los resultados? (S/N): ";
+    cin >> opcion;
+
+    if (toupper(opcion) == 'S')
+    {
+        if (ExportManager::exportResults(
+                listings,
+                resultados,
+                "resultado_geografico.csv"))
+        {
+            cout << "Resultados exportados correctamente." << endl;
+        }
+        else
+        {
+            cout << "No se pudo crear el archivo." << endl;
+        }
+    }
+}
+
+
 void mostrarMenu()
 {
     cout << endl;
@@ -251,6 +306,7 @@ void mostrarMenu()
     cout << "7) Busqueda por disponibilidad" << endl;
     cout << "8) Simulacion con subconjuntos" << endl;
     cout << "9) Comparacion de estructuras de datos" << endl;
+    cout << "10) Consulta geografica" << endl;
     cout << "0) Salir" << endl;
     cout << "Seleccione una opcion: ";
 }
@@ -614,6 +670,10 @@ int main()
         else if (opcion == 9)
         {
             ejecutarComparacionEstructuras(listings, indexManager);
+        }
+        else if (opcion == 10)
+        {
+            ejecutarBusquedaGeografica(listings);
         }
         else if (opcion == 0)
         {

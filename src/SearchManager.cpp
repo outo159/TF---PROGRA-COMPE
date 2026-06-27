@@ -1,10 +1,11 @@
 ﻿#include "../include/SearchManager.h"
 
 #include <cctype>
+#include <cmath>
 
 using namespace std;
 
-int SearchManager::searchById(const IndexManager& indexManager, int id)
+int SearchManager::searchById(const IndexManager &indexManager, int id)
 {
     // aca uso el indice hash para encontrar un id sin recorrer todo el vector
     auto it = indexManager.indexById.find(id);
@@ -18,7 +19,7 @@ int SearchManager::searchById(const IndexManager& indexManager, int id)
     return it->second;
 }
 
-int SearchManager::sequentialSearchById(const vector<Listing>& listings, int id)
+int SearchManager::sequentialSearchById(const vector<Listing> &listings, int id)
 {
     // esta busqueda recorre uno por uno, sirve como comparacion contra el indice
     for (int i = 0; i < static_cast<int>(listings.size()); i++)
@@ -32,7 +33,7 @@ int SearchManager::sequentialSearchById(const vector<Listing>& listings, int id)
     return -1;
 }
 
-vector<int> SearchManager::searchPartialRabinKarp(const vector<Listing>& listings, const string& pattern)
+vector<int> SearchManager::searchPartialRabinKarp(const vector<Listing> &listings, const string &pattern)
 {
     vector<int> results;
 
@@ -44,7 +45,7 @@ vector<int> SearchManager::searchPartialRabinKarp(const vector<Listing>& listing
     // recorro todos los alojamientos y aplico rabin-karp en campos de texto
     for (int i = 0; i < static_cast<int>(listings.size()); i++)
     {
-        const Listing& listing = listings[i];
+        const Listing &listing = listings[i];
 
         // busco la palabra en nombre, host y reglas de la casa
         if (rabinKarpContains(listing.name, pattern) ||
@@ -58,7 +59,7 @@ vector<int> SearchManager::searchPartialRabinKarp(const vector<Listing>& listing
     return results;
 }
 
-vector<int> SearchManager::filterByNeighbourhood(const vector<Listing>& listings, const string& neighbourhood)
+vector<int> SearchManager::filterByNeighbourhood(const vector<Listing> &listings, const string &neighbourhood)
 {
     vector<int> results;
     string target = toLowerText(neighbourhood);
@@ -75,7 +76,7 @@ vector<int> SearchManager::filterByNeighbourhood(const vector<Listing>& listings
     return results;
 }
 
-vector<int> SearchManager::filterByRoomType(const vector<Listing>& listings, const string& roomType)
+vector<int> SearchManager::filterByRoomType(const vector<Listing> &listings, const string &roomType)
 {
     vector<int> results;
     string target = toLowerText(roomType);
@@ -92,7 +93,7 @@ vector<int> SearchManager::filterByRoomType(const vector<Listing>& listings, con
     return results;
 }
 
-vector<int> SearchManager::filterByCountry(const vector<Listing>& listings, const string& country)
+vector<int> SearchManager::filterByCountry(const vector<Listing> &listings, const string &country)
 {
     vector<int> results;
     string target = toLowerText(country);
@@ -109,7 +110,7 @@ vector<int> SearchManager::filterByCountry(const vector<Listing>& listings, cons
     return results;
 }
 
-vector<int> SearchManager::filterByPriceRange(const vector<Listing>& listings, double minPrice, double maxPrice)
+vector<int> SearchManager::filterByPriceRange(const vector<Listing> &listings, double minPrice, double maxPrice)
 {
     vector<int> results;
 
@@ -128,7 +129,7 @@ vector<int> SearchManager::filterByPriceRange(const vector<Listing>& listings, d
     return results;
 }
 
-vector<int> SearchManager::filterByMinimumAvailability(const vector<Listing>& listings, int minAvailability)
+vector<int> SearchManager::filterByMinimumAvailability(const vector<Listing> &listings, int minAvailability)
 {
     vector<int> results;
 
@@ -144,12 +145,39 @@ vector<int> SearchManager::filterByMinimumAvailability(const vector<Listing>& li
     return results;
 }
 
-string SearchManager::toLowerText(const string& text)
+vector<int> SearchManager::searchNearby(
+    const vector<Listing> &listings,
+    double latitude,
+    double longitude,
+    double radius)
+{
+    vector<int> results;
+
+    // recorro todos los alojamientos
+    for (int i = 0; i < static_cast<int>(listings.size()); i++)
+    {
+        double dx = listings[i].lat - latitude;
+        double dy = listings[i].lon - longitude;
+
+        // distancia euclidiana
+        double distance = sqrt(dx * dx + dy * dy);
+
+        // si esta dentro del radio solicitado
+        if (distance <= radius)
+        {
+            results.push_back(i);
+        }
+    }
+
+    return results;
+}
+
+string SearchManager::toLowerText(const string &text)
 {
     string result = text;
 
     // convierto a minusculas para que la busqueda no dependa de mayusculas
-    for (char& ch : result)
+    for (char &ch : result)
     {
         ch = static_cast<char>(tolower(static_cast<unsigned char>(ch)));
     }
@@ -157,7 +185,7 @@ string SearchManager::toLowerText(const string& text)
     return result;
 }
 
-bool SearchManager::rabinKarpContains(const string& text, const string& pattern)
+bool SearchManager::rabinKarpContains(const string &text, const string &pattern)
 {
     // rabin-karp busca un patron dentro de un texto usando hashes
     string normalizedText = toLowerText(text);

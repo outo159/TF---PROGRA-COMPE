@@ -27,6 +27,7 @@ public:
     static vector<int> filterByCountry(const vector<Listing>& listings, const string& country);
     static vector<int> filterByPriceRange(const vector<Listing>& listings, double minPrice, double maxPrice);
     static vector<int> filterByMinimumAvailability(const vector<Listing>& listings, int minAvailability);
+    static vector<int> searchNearby(const vector<Listing>& listings, double latitude, double longitude, double radius);
 
 private:
     static string toLowerText(const string& text);
